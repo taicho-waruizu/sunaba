@@ -39,5 +39,8 @@
     "drizzle-kit": "^0.31.11",
     "tailwindcss": "4.3.5",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
