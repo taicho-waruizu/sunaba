@@ -50,14 +50,14 @@
 
 ## よく使うコマンド
 
-| コマンド | 内容 |
-| --- | --- |
-| `npm run dev` | 開発サーバーを起動する |
-| `npm run lint` | Biome でフォーマットとリントをチェックする |
-| `npm run format` | Biome で自動修正・整形する |
+| コマンド              | 内容                                                 |
+| --------------------- | ---------------------------------------------------- |
+| `npm run dev`         | 開発サーバーを起動する                               |
+| `npm run lint`        | Biome でフォーマットとリントをチェックする           |
+| `npm run format`      | Biome で自動修正・整形する                           |
 | `npm run db:generate` | スキーマの変更からマイグレーションファイルを生成する |
-| `npm run db:migrate` | マイグレーションを DB に適用する |
-| `npm run db:studio` | Drizzle Studio を起動して DB の中身を確認する |
+| `npm run db:migrate`  | マイグレーションを DB に適用する                     |
+| `npm run db:studio`   | Drizzle Studio を起動して DB の中身を確認する        |
 
 ## ディレクトリ構成
 
