@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# すなば
 
-## Getting Started
+「すなば」は、過去の投稿をもとに AI が返信してくれるエンジニア向け SNS です。
 
-First, run the development server:
+## 技術スタック
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- [Next.js](https://nextjs.org/)(App Router / TypeScript)
+- [Tailwind CSS](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/)
+- [Biome](https://biomejs.dev/)(フォーマッター / リンター)
+- [Drizzle ORM](https://orm.drizzle.team/) + `pg`(node-postgres)
+- [Neon](https://neon.com/)(Postgres)+ pgvector
+- [zod](https://zod.dev/)(環境変数の検証)
+- パッケージマネージャー:npm
+
+## セットアップ手順
+
+前提:Node.js 20.9 以上
+
+1. リポジトリを clone する
+
+   ```bash
+   git clone <リポジトリの URL>
+   cd sunaba
+   ```
+
+2. Neon で自分用のブランチを作成し、接続文字列をコピーする
+3. `.env.example` をコピーして `.env.local` を作り、`DATABASE_URL` にコピーした接続文字列を設定する
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+4. 依存パッケージをインストールする
+
+   ```bash
+   npm install
+   ```
+
+5. マイグレーションを実行する(pgvector の有効化もここで行われます)
+
+   ```bash
+   npm run db:migrate
+   ```
+
+6. 開発サーバーを起動し、http://localhost:3000 を開く
+
+   ```bash
+   npm run dev
+   ```
+
+## よく使うコマンド
+
+| コマンド | 内容 |
+| --- | --- |
+| `npm run dev` | 開発サーバーを起動する |
+| `npm run lint` | Biome でフォーマットとリントをチェックする |
+| `npm run format` | Biome で自動修正・整形する |
+| `npm run db:generate` | スキーマの変更からマイグレーションファイルを生成する |
+| `npm run db:migrate` | マイグレーションを DB に適用する |
+| `npm run db:studio` | Drizzle Studio を起動して DB の中身を確認する |
+
+## ディレクトリ構成
+
+```
+src/
+├─ app/                # ルーティングだけを置く(ロジックは書かない)
+├─ features/           # 機能ごとのコンポーネント・Server Actions・取得処理
+├─ components/ui/      # 共通 UI(shadcn/ui)
+├─ lib/                # DB・AI・RAG などの共通処理
+│  └─ db/schema/       # ドメインごとのテーブル定義
+└─ types/              # 共通の型定義
+drizzle/               # マイグレーション(自動生成。手で編集しない)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `src/app/`:ルーティングだけを置く(ロジックは書かない)
+- `src/features/`:機能ごとのコンポーネント・Server Actions・取得処理
+- `src/components/ui/`:共通 UI(shadcn/ui)
+- `src/lib/db/schema/`:ドメインごとのテーブル定義
+- `src/lib/`:DB・AI・RAG などの共通処理
+- `drizzle/`:マイグレーション(自動生成。手で編集しない)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## スキーマ変更の手順
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. `src/lib/db/schema/` を編集する
+   - スキーマはドメインごとにファイルを分け(`auth.ts`、`posts.ts` など)、`index.ts` から再エクスポートする
+   - テーブル間のリレーションは `relations.ts` に集約する
+2. `npm run db:generate` でマイグレーションファイルを生成する
+3. `npm run db:migrate` で自分の Neon ブランチに適用する
+4. 生成された `drizzle/` 内のファイルもコミットする
