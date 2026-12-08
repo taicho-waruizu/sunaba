@@ -1,0 +1,19 @@
+import "server-only";
+import { z } from "zod";
+
+const envSchema = z.object({
+  DATABASE_URL: z.url(),
+});
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  const details = parsed.error.issues
+    .map((issue) => `  - ${issue.path.join(".")}: ${issue.message}`)
+    .join("\n");
+  throw new Error(
+    `環境変数の検証に失敗しました。.env.local を確認してください。\n${details}`,
+  );
+}
+
+export const env = parsed.data;
