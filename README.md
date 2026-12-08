@@ -23,8 +23,12 @@
    cd sunaba
    ```
 
-2. Neon で自分用のブランチを作成し、接続文字列をコピーする
-3. `.env.example` をコピーして `.env.local` を作り、`DATABASE_URL` にコピーした接続文字列を設定する
+2. Neon で自分用のブランチを作成し、接続文字列を2種類コピーする
+   - Connection pooling をオンにした URL(ホスト名に `-pooler` が付く):アプリ用
+   - Connection pooling をオフにした URL:マイグレーション用
+3. `.env.example` をコピーして `.env.local` を作り、コピーした接続文字列を設定する
+   - `DATABASE_URL`:プーラー経由の URL(アプリが使う)
+   - `DATABASE_URL_UNPOOLED`:直接接続の URL(`db:generate` / `db:migrate` / `db:studio` が使う)
 
    ```bash
    cp .env.example .env.local
