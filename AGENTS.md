@@ -52,7 +52,8 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 ### ディレクトリ構成
 
 - `src/app/`:ルーティングだけを置く。ロジックは書かず、`src/features/` から import する。
-  - ルートグループ `(auth)` は認証まわり、`(main)` はログイン後のメイン画面に使う。
+  - ルートグループ `(public)` はトップページなどログインせずに見られる画面、`(main)` はログイン後のメイン画面に使う。
+  - `/login` などログインするための画面が必要になったら、ルートグループ `(auth)` を追加する。
 - `src/features/<機能名>/`:機能ごとのコンポーネント・Server Actions・データ取得処理。
 - `src/components/ui/`:shadcn/ui の共通 UI。
 - `src/lib/`:DB・AI・RAG などの共通処理。
