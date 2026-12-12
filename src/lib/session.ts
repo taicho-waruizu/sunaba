@@ -20,7 +20,13 @@ export type CurrentUser = {
  * - 画面に必要な項目だけを返し、セッションそのものはクライアントに渡さない
  */
 export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await auth.api.getSession({
+    headers: await headers(),
+    // Server Component からは Cookie を書けないので、ここでは期限を延ばさない。
+    // 延ばすと DB の期限だけが延びて Cookie は延びず、Cookie が先に切れてしまう。
+    // 延長は SessionKeeper(ブラウザから get-session を呼ぶ)に任せる
+    query: { disableRefresh: true },
+  });
   if (!session) {
     // Server Component からは Cookie を消せないので、
     // Cookie を消す Route Handler(src/app/api/session/expired/route.ts)を経由してトップに戻す
