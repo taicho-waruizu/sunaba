@@ -1,0 +1,47 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { insertPost } from "@/features/posts/data/insert-post";
+import { parseContent } from "@/lib/post-content";
+import { getCurrentUser } from "@/lib/session";
+
+export type CreatePostState =
+  | { status: "idle" }
+  | { status: "success"; postId: number }
+  // content は、送信でフォームが空になっても書いた本文を戻せるように返す
+  | { status: "error"; message: string; content: string };
+
+/** 投稿する。フォームから useActionState で呼び、本文は content という名前で送る */
+export async function createPost(
+  _previousState: CreatePostState,
+  formData: FormData,
+): Promise<CreatePostState> {
+  // ログインしていなければ、ここでトップに移動する
+  const user = await getCurrentUser();
+
+  const input = formData.get("content");
+  const parsed = parseContent(input);
+  if (!parsed.ok) {
+    return {
+      status: "error",
+      message: parsed.message,
+      content: typeof input === "string" ? input : "",
+    };
+  }
+
+  let postId: number;
+  try {
+    postId = await insertPost(user.id, parsed.content);
+  } catch (error) {
+    console.error("投稿の保存に失敗しました", error);
+    return {
+      status: "error",
+      message: "投稿できませんでした。時間をおいてもう一度お試しください。",
+      content: parsed.content,
+    };
+  }
+
+  // 今の画面を読み直して、新しい投稿を表示する
+  refresh();
+  return { status: "success", postId };
+}
