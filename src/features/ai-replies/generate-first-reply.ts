@@ -1,10 +1,10 @@
 import "server-only";
-import { APICallError, RetryError } from "ai";
 import { and, eq } from "drizzle-orm";
 import { embedText } from "@/lib/ai/embedding";
 import { generateReply } from "@/lib/ai/reply";
 import { db } from "@/lib/db/client";
 import { type AiCharacter, aiReplies, posts } from "@/lib/db/schema";
+import { logError } from "@/lib/log-error";
 import {
   findRelatedPosts,
   isSearchable,
@@ -88,16 +88,4 @@ async function finishReply(
         eq(aiReplies.status, "pending"),
       ),
     );
-}
-
-/** エラーには投稿の本文や埋め込みが含まれることがあるので、種類とコードだけをログに出す */
-function logError(message: string, error: unknown): void {
-  const source = RetryError.isInstance(error) ? error.lastError : error;
-  if (APICallError.isInstance(source)) {
-    console.error(message, source.name, source.statusCode);
-    return;
-  }
-  // Drizzle は DB のエラーを cause に入れる
-  const cause = source instanceof Error ? (source.cause ?? source) : source;
-  console.error(message, cause instanceof Error ? cause.name : "不明なエラー");
 }
