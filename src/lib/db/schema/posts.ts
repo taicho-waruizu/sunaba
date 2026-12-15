@@ -12,16 +12,14 @@ import {
   timestamp,
   vector,
 } from "drizzle-orm/pg-core";
+import { POST_MAX_LENGTH } from "../../post-content";
 import { user } from "./auth";
-
-/** 投稿の最大文字数。DB の check 制約とアプリの入力チェックでそろえる */
-export const POST_MAX_LENGTH = 280;
 
 /**
  * 投稿と会話の発言の本文が満たす条件(check 制約に使う)。1〜280字で、空白だけではないこと。
- * - 文字数は char_length で数える。アプリ側は [...content].length でそろえる
+ * - 文字数は char_length で数える。アプリ側(src/lib/post-content.ts)も同じ数え方をする
  * - 半角スペース・タブ・改行・全角スペースを取り除いて、何も残らなければ空白だけとみなす。
- *   見えない文字(ゼロ幅スペースなど)は通るので、アプリ側で弾く(docs/table-design.md の「本文のルール」)
+ *   見えない文字(ゼロ幅スペースなど)は通るので、アプリ側で弾く
  */
 export const validContentSql = (content: AnyPgColumn) => sql`(
   char_length(${content}) between 1 and ${sql.raw(String(POST_MAX_LENGTH))}
