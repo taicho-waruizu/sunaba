@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { after } from "next/server";
 import { generateFirstReply } from "@/features/ai-replies/generate-first-reply";
 import { insertPost } from "@/features/posts/data/insert-post";
+import { logError } from "@/lib/log-error";
 import { parseContent } from "@/lib/post-content";
 import { getCurrentUser } from "@/lib/session";
 
@@ -35,7 +36,7 @@ export async function createPost(
   try {
     inserted = await insertPost(user.id, parsed.content);
   } catch (error) {
-    console.error("投稿の保存に失敗しました", error);
+    logError("投稿の保存に失敗しました", error);
     return {
       status: "error",
       message: "投稿できませんでした。時間をおいてもう一度お試しください。",
