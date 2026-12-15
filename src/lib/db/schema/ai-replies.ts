@@ -35,7 +35,7 @@ export type AiReplyMessageRole = (typeof AI_REPLY_MESSAGE_ROLES)[number];
 const sqlValues = (values: readonly string[]) =>
   sql.raw(values.map((value) => `'${value}'`).join(", "));
 
-/** 投稿ごとの、キャラ3人の最初の返信 */
+/** 投稿への、AI の最初の返信。1つの投稿に1つだけ作り、キャラはアプリ側でランダムに選ぶ */
 export const aiReplies = pgTable(
   "ai_replies",
   {
