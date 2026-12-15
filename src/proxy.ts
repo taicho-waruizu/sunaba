@@ -10,9 +10,17 @@ export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
   // ログイン済みでトップに来たらタイムラインへ。
-  // ただし GitHub ログインに失敗して戻ってきたとき(?error=...)は、
-  // 古い Cookie が残っていても戻さず、失敗したことを表示する
-  if (pathname === "/" && hasSessionCookie && !searchParams.has("error")) {
+  // ただし次のときは、古い Cookie が残っていても戻さない
+  // - GitHub ログインに失敗して戻ってきたとき(?error=...):失敗したことを表示する
+  // - 期限切れの処理から戻ってきたとき(?session=expired):
+  //   getSessionCookie は名前の違う古い Cookie も「あり」とみなすが、signOut は今の名前の Cookie しか消さない。
+  //   消し残しがあっても、/ と /home を行き来し続けないようにする
+  if (
+    pathname === "/" &&
+    hasSessionCookie &&
+    !searchParams.has("error") &&
+    searchParams.get("session") !== "expired"
+  ) {
     return NextResponse.redirect(new URL("/home", request.url));
   }
 

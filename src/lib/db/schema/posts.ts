@@ -45,9 +45,8 @@ export const posts = pgTable(
   },
   (table) => [
     check("posts_content_valid", validContentSql(table.content)),
-    index("posts_user_id_created_at_idx").on(
-      table.userId,
-      table.createdAt.desc(),
-    ),
+    // 新しい順でも使えるように昇順で作る(逆向きに読める)。
+    // .desc() を付けると DESC NULLS LAST になり、ORDER BY created_at DESC の並び替えに使われない
+    index("posts_user_id_created_at_idx").on(table.userId, table.createdAt),
   ],
 );
