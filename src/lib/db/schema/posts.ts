@@ -19,9 +19,9 @@ export const POST_MAX_LENGTH = 280;
 
 /**
  * 投稿と会話の発言の本文が満たす条件(check 制約に使う)。1〜280字で、空白だけではないこと。
- * - 文字数は char_length で数える(絵文字も1字)。アプリ側は [...content].length でそろえる
+ * - 文字数は char_length で数える。アプリ側は [...content].length でそろえる
  * - 半角スペース・タブ・改行・全角スペースを取り除いて、何も残らなければ空白だけとみなす。
- *   アプリ側は content.trim() で判定する(こちらのほうが取り除く空白の種類が多い)
+ *   見えない文字(ゼロ幅スペースなど)は通るので、アプリ側で弾く(docs/table-design.md の「本文のルール」)
  */
 export const validContentSql = (content: AnyPgColumn) => sql`(
   char_length(${content}) between 1 and ${sql.raw(String(POST_MAX_LENGTH))}
