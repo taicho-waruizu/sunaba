@@ -1,7 +1,7 @@
 import "server-only";
 import type { GoogleEmbeddingModelOptions } from "@ai-sdk/google";
 import { embed } from "ai";
-import { EMBEDDING_DIMENSIONS, embeddingModel } from "./models";
+import { EMBEDDING_DIMENSIONS, embeddingModel } from "@/lib/ai/models";
 
 /** 埋め込みを待つ時間の上限(やり直しも含む) */
 const EMBEDDING_TIMEOUT_MS = 20_000;
