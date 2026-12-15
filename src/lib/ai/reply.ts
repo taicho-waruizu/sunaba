@@ -1,9 +1,9 @@
 import "server-only";
 import { generateText } from "ai";
+import { CHARACTER_INSTRUCTIONS } from "@/lib/ai/characters";
+import { replyModel } from "@/lib/ai/models";
 import type { AiCharacter } from "@/lib/db/schema";
 import type { RelatedPost } from "@/lib/rag/related-posts";
-import { CHARACTER_INSTRUCTIONS } from "./characters";
-import { replyModel } from "./models";
 
 /**
  * 返信を待つ時間の上限(やり直しも含む)。
@@ -37,6 +37,15 @@ function buildPrompt(content: string, relatedPosts: RelatedPost[]): string {
   ].join("\n\n");
 }
 
+/** 返信として使えない結果だったときのエラー。理由は、ログに出せるように code に入れる */
+class InvalidReplyError extends Error {
+  name = "InvalidReplyError";
+
+  constructor(readonly code: string) {
+    super(`返信として使えない結果でした(${code})。`);
+  }
+}
+
 /** 投稿に対するキャラの返信を1つ作る。作れなければエラーを投げる */
 export async function generateReply({
   character,
@@ -47,16 +56,20 @@ export async function generateReply({
   content: string;
   relatedPosts: RelatedPost[];
 }): Promise<string> {
-  const { text } = await generateText({
+  const { text, finishReason } = await generateText({
     model: replyModel,
     instructions: `${CHARACTER_INSTRUCTIONS[character]}\n\n${COMMON_INSTRUCTIONS}`,
     prompt: buildPrompt(content, relatedPosts),
     timeout: REPLY_TIMEOUT_MS,
   });
 
+  // 長さの上限やフィルターで途中で止まっても、generateText はエラーにせず、そこまでの文を返す
+  if (finishReason !== "stop") {
+    throw new InvalidReplyError(finishReason);
+  }
   const reply = text.trim();
   if (reply === "") {
-    throw new Error("返信が空でした。");
+    throw new InvalidReplyError("empty");
   }
   return reply;
 }
