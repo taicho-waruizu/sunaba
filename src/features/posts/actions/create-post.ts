@@ -1,6 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
+import { generateFirstReply } from "@/features/ai-replies/generate-first-reply";
 import { insertPost } from "@/features/posts/data/insert-post";
 import { parseContent } from "@/lib/post-content";
 import { getCurrentUser } from "@/lib/session";
@@ -29,9 +31,9 @@ export async function createPost(
     };
   }
 
-  let postId: number;
+  let inserted: Awaited<ReturnType<typeof insertPost>>;
   try {
-    postId = await insertPost(user.id, parsed.content);
+    inserted = await insertPost(user.id, parsed.content);
   } catch (error) {
     console.error("投稿の保存に失敗しました", error);
     return {
@@ -40,6 +42,16 @@ export async function createPost(
       content: parsed.content,
     };
   }
+
+  const { postId, character } = inserted;
+
+  // キャラの返信は時間がかかるので、画面を返したあとに作る
+  after(() =>
+    generateFirstReply(
+      { id: postId, userId: user.id, content: parsed.content },
+      character,
+    ),
+  );
 
   // 今の画面を読み直して、新しい投稿を表示する
   refresh();
