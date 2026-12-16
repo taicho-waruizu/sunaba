@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
 // 仮の見た目。共通のボタン部品ができたら差し替える
@@ -8,9 +8,23 @@ export function SignInButton() {
   const [isPending, setIsPending] = useState(false);
   const [hasError, setHasError] = useState(false);
 
+  // GitHub の画面からブラウザの「戻る」で戻ると、ページが移動前の状態のまま復元される
+  // (bfcache)ことがある。ボタンが無効のまま残らないように、ここで戻す
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setIsPending(false);
+      }
+    };
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
+
   const handleClick = async () => {
     setIsPending(true);
     setHasError(false);
+    // URL の ?error=... を消して、AuthMessage に残っている前回のメッセージを消す
+    window.history.replaceState(null, "", window.location.pathname);
 
     // サーバーのエラーは error で返り、ネットワークのエラーは例外になるので両方を見る
     const succeeded = await authClient.signIn
