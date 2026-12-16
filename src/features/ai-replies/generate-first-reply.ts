@@ -6,9 +6,11 @@ import { db } from "@/lib/db/client";
 import { type AiCharacter, aiReplies, posts } from "@/lib/db/schema";
 import { logError } from "@/lib/log-error";
 import {
-  findRelatedPosts,
+  findRelatedTexts,
   isSearchable,
-  type RelatedPost,
+  type RelatedIds,
+  type RelatedText,
+  toRelatedIds,
 } from "@/lib/rag/related-posts";
 
 type Post = { id: number; userId: string; content: string };
@@ -21,12 +23,12 @@ export async function generateFirstReply(
   post: Post,
   character: AiCharacter,
 ): Promise<void> {
-  const relatedPosts = await prepareRelatedPosts(post);
-  await generateAndSaveReply(post, character, relatedPosts);
+  const relatedTexts = await prepareRelatedTexts(post);
+  await generateAndSaveReply(post, character, relatedTexts);
 }
 
-/** 投稿の埋め込みを保存し、似ている過去の投稿を探す。失敗したら、過去の投稿なしで続ける */
-async function prepareRelatedPosts(post: Post): Promise<RelatedPost[]> {
+/** 投稿の埋め込みを保存し、似ている過去の投稿と発言を探す。失敗したら、どちらもなしで続ける */
+async function prepareRelatedTexts(post: Post): Promise<RelatedText[]> {
   if (!isSearchable(post.content)) {
     return [];
   }
@@ -34,7 +36,7 @@ async function prepareRelatedPosts(post: Post): Promise<RelatedPost[]> {
   try {
     const embedding = await embedText(post.content);
     await db.update(posts).set({ embedding }).where(eq(posts.id, post.id));
-    return await findRelatedPosts({
+    return await findRelatedTexts({
       userId: post.userId,
       embedding,
       beforePostId: post.id,
@@ -48,18 +50,18 @@ async function prepareRelatedPosts(post: Post): Promise<RelatedPost[]> {
 async function generateAndSaveReply(
   post: Post,
   character: AiCharacter,
-  relatedPosts: RelatedPost[],
+  relatedTexts: RelatedText[],
 ): Promise<void> {
   try {
     const content = await generateReply({
       character,
       content: post.content,
-      relatedPosts,
+      relatedTexts,
     });
     await finishReply(post.id, character, {
       status: "done",
       content,
-      relatedPostIds: relatedPosts.map(({ id }) => id),
+      ...toRelatedIds(relatedTexts),
     });
   } catch (error) {
     logError(`返信を作れませんでした(投稿 ${post.id}、${character})`, error);
@@ -75,7 +77,7 @@ async function finishReply(
   postId: number,
   character: AiCharacter,
   result:
-    | { status: "done"; content: string; relatedPostIds: number[] }
+    | ({ status: "done"; content: string } & RelatedIds)
     | { status: "failed" },
 ): Promise<void> {
   await db
