@@ -11,7 +11,8 @@ export type CurrentUser = {
 };
 
 /**
- * ログイン中のユーザーを返す。ログインしていなければ期限切れの処理へ移動する。
+ * ログイン中のユーザーを返す。ログインしていなければ null を返す。
+ * Server Action では、移動すると入力中の本文が消えてしまうので、こちらを使ってエラーを返す。
  *
  * - Cache Components ではセッションを読むと静的に作れないため、
  *   呼び出すコンポーネントは <Suspense> の中に置く
@@ -19,7 +20,7 @@ export type CurrentUser = {
  *   React の cache() で、1つのリクエストの中で何度呼んでも DB を読むのは1回にする
  * - 画面に必要な項目だけを返し、セッションそのものはクライアントに渡さない
  */
-export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
+export const getOptionalUser = cache(async (): Promise<CurrentUser | null> => {
   const session = await auth.api.getSession({
     headers: await headers(),
     // Server Component からは Cookie を書けないので、ここでは期限を延ばさない。
@@ -28,11 +29,20 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
     query: { disableRefresh: true },
   });
   if (!session) {
-    // Server Component からは Cookie を消せないので、
-    // Cookie を消す Route Handler(src/app/api/session/expired/route.ts)を経由してトップに戻す
-    redirect("/api/session/expired");
+    return null;
   }
 
   const { id, name, image } = session.user;
   return { id, name, image: image ?? null };
 });
+
+/** 画面(Server Component)用。ログインしていなければ期限切れの処理へ移動する */
+export async function getCurrentUser(): Promise<CurrentUser> {
+  const user = await getOptionalUser();
+  if (!user) {
+    // Server Component からは Cookie を消せないので、
+    // Cookie を消す Route Handler(src/app/api/session/expired/route.ts)を経由してトップに戻す
+    redirect("/api/session/expired");
+  }
+  return user;
+}
