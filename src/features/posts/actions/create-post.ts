@@ -6,13 +6,16 @@ import { generateFirstReply } from "@/features/ai-replies/generate-first-reply";
 import { insertPost } from "@/features/posts/data/insert-post";
 import { logError } from "@/lib/log-error";
 import { parseContent } from "@/lib/post-content";
-import { getOptionalUser } from "@/lib/session";
+import { type CurrentUser, getOptionalUser } from "@/lib/session";
 
 export type CreatePostState =
   | { status: "idle" }
   | { status: "success"; postId: number }
   // content は、送信でフォームが空になっても書いた本文を戻せるように返す
   | { status: "error"; message: string; content: string };
+
+const SAVE_FAILED_MESSAGE =
+  "投稿できませんでした。時間をおいてもう一度お試しください。";
 
 /** 投稿する。フォームから useActionState で呼び、本文は content という名前で送る */
 export async function createPost(
@@ -22,8 +25,14 @@ export async function createPost(
   const input = formData.get("content");
   const content = typeof input === "string" ? input : "";
 
+  let user: CurrentUser | null;
+  try {
+    user = await getOptionalUser();
+  } catch (error) {
+    logError("ログインの確認に失敗しました", error);
+    return { status: "error", message: SAVE_FAILED_MESSAGE, content };
+  }
   // トップに移動すると書いた本文が消えるので、移動せずにエラーを返す
-  const user = await getOptionalUser();
   if (!user) {
     return {
       status: "error",
@@ -45,7 +54,7 @@ export async function createPost(
     logError("投稿の保存に失敗しました", error);
     return {
       status: "error",
-      message: "投稿できませんでした。時間をおいてもう一度お試しください。",
+      message: SAVE_FAILED_MESSAGE,
       content: parsed.content,
     };
   }
