@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
-// 仮の見た目。共通のボタン部品ができたら差し替える
 export function SignInButton() {
   const [isPending, setIsPending] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -45,14 +44,14 @@ export function SignInButton() {
   };
 
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="flex flex-col items-center gap-2">
       <button
         type="button"
         onClick={handleClick}
         disabled={isPending}
-        className="rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
+        className="h-13 w-full cursor-pointer rounded-xl bg-primary font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-50"
       >
-        {isPending ? "GitHub に移動中…" : "GitHubでログイン"}
+        {isPending ? "GitHub に移動中…" : "GitHubでつづける"}
       </button>
       {hasError && (
         <p role="alert" className="text-sm text-destructive">
