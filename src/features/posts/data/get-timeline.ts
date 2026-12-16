@@ -27,10 +27,11 @@ export type TimelinePost = {
 };
 
 /**
- * 全員の投稿を、AI の返信と一緒に新しい順で返す。
+ * 1人のユーザーの投稿を、AI の返信と一緒に新しい順で返す。
+ * 投稿は本人にしか見せないので、userId には必ずログイン中のユーザーの ID を渡す。
  * 考え中のまま2分たった返信は failed として返す(docs/table-design.md の「考え中のまま止まった返信」)。
  */
-export async function getTimeline(): Promise<TimelinePost[]> {
+export async function getTimeline(userId: string): Promise<TimelinePost[]> {
   return (
     db
       .select({
@@ -52,6 +53,7 @@ export async function getTimeline(): Promise<TimelinePost[]> {
       .innerJoin(user, eq(user.id, posts.userId))
       // 返信は投稿と一緒に必ず1つ作るので、1つの投稿が1行になる
       .innerJoin(aiReplies, eq(aiReplies.postId, posts.id))
+      .where(eq(posts.userId, userId))
       .orderBy(desc(posts.id))
       .limit(TIMELINE_LIMIT)
   );
