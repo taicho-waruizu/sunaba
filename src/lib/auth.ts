@@ -1,7 +1,6 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { nextCookies } from "better-auth/next-js";
 import { db } from "@/lib/db/client";
 import * as schema from "@/lib/db/schema";
 import { env } from "@/lib/env";
@@ -23,7 +22,8 @@ export const auth = betterAuth({
     // 鍵は BETTER_AUTH_SECRET から作られるので、secret を変えると既存のトークンは読めなくなる
     encryptOAuthTokens: true,
   },
-  // Server Action からログアウトなどで Cookie を書けるようにする。
-  // ドキュメントの指定どおり plugins の最後に置く
-  plugins: [nextCookies()],
+  // nextCookies プラグインは入れない。入れると、Server Action で getSession を呼んだだけで
+  // 期限切れの Cookie が消され、Next.js がページを作り直してトップに移動し、入力中の本文が消える。
+  // サーバーで Cookie を変えるときは、returnHeaders で受け取った Set-Cookie を自分で返す
+  // (例: src/features/auth/route-handlers/clear-expired-session.ts)
 });
