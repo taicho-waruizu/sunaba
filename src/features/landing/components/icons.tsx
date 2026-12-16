@@ -1,0 +1,58 @@
+import type { ComponentProps } from "react";
+
+// デザインに合わせた線画アイコン(Tabler Icons, MIT License)。
+// lucide-react とは形が違うため、使う分だけここに置く
+function Icon(props: ComponentProps<"svg">) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    />
+  );
+}
+
+export function ShovelIcon(props: ComponentProps<"svg">) {
+  return (
+    <Icon {...props}>
+      <path d="M17 4l3 3" />
+      <path d="M18.5 5.5l-8 8" />
+      <path d="M8.276 11.284l4.44 4.44a.968 .968 0 0 1 0 1.369l-2.704 2.704a4.108 4.108 0 0 1 -5.809 -5.81l2.704 -2.703a.968 .968 0 0 1 1.37 0z" />
+    </Icon>
+  );
+}
+
+export function PencilIcon(props: ComponentProps<"svg">) {
+  return (
+    <Icon {...props}>
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+    </Icon>
+  );
+}
+
+export function MessageIcon(props: ComponentProps<"svg">) {
+  return (
+    <Icon {...props}>
+      <path d="M8 9h8" />
+      <path d="M8 13h6" />
+      <path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" />
+    </Icon>
+  );
+}
+
+export function CalendarIcon(props: ComponentProps<"svg">) {
+  return (
+    <Icon {...props}>
+      <path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" />
+      <path d="M16 3v4" />
+      <path d="M8 3v4" />
+      <path d="M4 11h16" />
+    </Icon>
+  );
+}
