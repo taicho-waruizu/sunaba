@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PendingReplyRefresher } from "@/features/ai-replies/components/pending-reply-refresher";
 import {
   getTimeline,
@@ -34,6 +35,14 @@ export async function Timeline() {
             </p>
             <p className="whitespace-pre-wrap break-words">{post.content}</p>
             <Reply reply={post.reply} />
+            {post.reply.status === "done" && (
+              <Link
+                href={`/posts/${post.id}`}
+                className="mt-2 inline-block text-sm underline"
+              >
+                会話する
+              </Link>
+            )}
           </li>
         ))}
       </ul>
