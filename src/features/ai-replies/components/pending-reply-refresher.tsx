@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useTransition } from "react";
 
 const REFRESH_INTERVAL_MS = 2_000;
 
@@ -12,11 +12,19 @@ const REFRESH_INTERVAL_MS = 2_000;
  */
 export function PendingReplyRefresher() {
   const router = useRouter();
+  const [isRefreshing, startTransition] = useTransition();
 
+  // 前の読み直しが終わってから、次の読み直しを予約する。
+  // 終わる前に次を始めると途中の結果が捨てられ、回線が遅いといつまでも画面が変わらない
   useEffect(() => {
-    const timer = setInterval(() => router.refresh(), REFRESH_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [router]);
+    if (isRefreshing) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      startTransition(() => router.refresh());
+    }, REFRESH_INTERVAL_MS);
+    return () => clearTimeout(timer);
+  }, [isRefreshing, router]);
 
   return null;
 }
