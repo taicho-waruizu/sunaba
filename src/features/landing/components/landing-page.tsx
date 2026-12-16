@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { SignInButton } from "@/features/auth/components/sign-in-button";
@@ -30,7 +29,7 @@ const features = [
 // PC でもスマホと同じ 1 カラムのまま、中央に細く表示する
 export function LandingPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-16 pb-8">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-16 pb-16">
       <div className="flex items-center gap-3">
         <div className="flex size-13 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
           <ShovelIcon className="size-7" />
@@ -70,17 +69,6 @@ export function LandingPage() {
           <AuthMessage />
         </Suspense>
         <SignInButton />
-        <p className="text-center text-xs leading-5 text-muted-foreground">
-          つづけると
-          <Link href="/terms" className="text-accent-foreground underline">
-            利用規約
-          </Link>
-          と
-          <Link href="/privacy" className="text-accent-foreground underline">
-            プライバシーポリシー
-          </Link>
-          に同意したことになります
-        </p>
       </div>
     </main>
   );
