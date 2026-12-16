@@ -6,7 +6,7 @@ import { generateFirstReply } from "@/features/ai-replies/generate-first-reply";
 import { insertPost } from "@/features/posts/data/insert-post";
 import { logError } from "@/lib/log-error";
 import { parseContent } from "@/lib/post-content";
-import { getCurrentUser } from "@/lib/session";
+import { getOptionalUser } from "@/lib/session";
 
 export type CreatePostState =
   | { status: "idle" }
@@ -19,17 +19,23 @@ export async function createPost(
   _previousState: CreatePostState,
   formData: FormData,
 ): Promise<CreatePostState> {
-  // ログインしていなければ、ここでトップに移動する
-  const user = await getCurrentUser();
-
   const input = formData.get("content");
-  const parsed = parseContent(input);
-  if (!parsed.ok) {
+  const content = typeof input === "string" ? input : "";
+
+  // トップに移動すると書いた本文が消えるので、移動せずにエラーを返す
+  const user = await getOptionalUser();
+  if (!user) {
     return {
       status: "error",
-      message: parsed.message,
-      content: typeof input === "string" ? input : "",
+      message:
+        "ログインの有効期限が切れました。本文をコピーしてから、ログインし直してください。",
+      content,
     };
+  }
+
+  const parsed = parseContent(input);
+  if (!parsed.ok) {
+    return { status: "error", message: parsed.message, content };
   }
 
   let inserted: Awaited<ReturnType<typeof insertPost>>;
