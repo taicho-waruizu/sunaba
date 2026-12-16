@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { LoadErrorBoundary } from "@/components/load-error-boundary";
 import { CurrentUser } from "@/features/auth/components/current-user";
 import { PostForm } from "@/features/posts/components/post-form";
 import { Timeline } from "@/features/posts/components/timeline";
@@ -12,13 +13,17 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center gap-6 p-6">
       <h1 className="text-2xl font-bold">タイムライン</h1>
-      <Suspense fallback={<p>読み込み中…</p>}>
-        <CurrentUser />
-      </Suspense>
+      <LoadErrorBoundary message="ログイン中のユーザーを読み込めませんでした。">
+        <Suspense fallback={<p>読み込み中…</p>}>
+          <CurrentUser />
+        </Suspense>
+      </LoadErrorBoundary>
       <PostForm />
-      <Suspense fallback={<p>読み込み中…</p>}>
-        <Timeline />
-      </Suspense>
+      <LoadErrorBoundary message="投稿を読み込めませんでした。">
+        <Suspense fallback={<p>読み込み中…</p>}>
+          <Timeline />
+        </Suspense>
+      </LoadErrorBoundary>
     </main>
   );
 }
