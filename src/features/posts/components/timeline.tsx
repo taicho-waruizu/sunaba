@@ -14,9 +14,8 @@ const dateFormat = new Intl.DateTimeFormat("ja-JP", {
 // 仮の見た目。本番の画面ができたら差し替える。
 // セッションを読むので <Suspense> の中に置く
 export async function Timeline() {
-  // ログインしていない人には見せない
-  await getCurrentUser();
-  const timeline = await getTimeline();
+  const user = await getCurrentUser();
+  const timeline = await getTimeline(user.id);
 
   if (timeline.length === 0) {
     return <p>まだ投稿がありません。</p>;
