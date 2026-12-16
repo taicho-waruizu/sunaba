@@ -8,10 +8,31 @@ import {
 
 const initialState: CreatePostState = { status: "idle" };
 
+/**
+ * createPost の結果を受け取れなかったときも、エラー画面にせず本文をフォームに残す。
+ * 通信の失敗や、Cookie がなくなって proxy.ts に止められたときにここへ来る。
+ */
+async function submitPost(
+  previousState: CreatePostState,
+  formData: FormData,
+): Promise<CreatePostState> {
+  try {
+    return await createPost(previousState, formData);
+  } catch {
+    return {
+      status: "error",
+      // 保存されたあとに通信が切れた可能性もあるので、先に一覧を見てもらう
+      message:
+        "投稿できたか確認できませんでした。本文をコピーして画面を読み込み直し、一覧になければもう一度投稿してください。",
+      content: String(formData.get("content") ?? ""),
+    };
+  }
+}
+
 // 仮の見た目。本番の画面ができたら差し替える
 export function PostForm() {
   const [state, formAction, isPending] = useActionState(
-    createPost,
+    submitPost,
     initialState,
   );
 
