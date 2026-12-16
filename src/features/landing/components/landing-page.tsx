@@ -13,7 +13,7 @@ const features = [
   {
     Icon: PencilIcon,
     title: "1行からでいい",
-    description: "タグを選んで、ひとこと書けば投稿できます",
+    description: "ひとこと書けば投稿できます",
   },
   {
     Icon: MessageIcon,
@@ -40,10 +40,10 @@ export function LandingPage() {
         </h1>
       </div>
 
-      <p className="mt-8 font-heading text-[1.75rem] leading-10 font-bold">
-        今日の学び、
+      <p className="mt-8 font-heading text-[min(6.4vw,1.75rem)] leading-[1.43] font-bold">
+        AIが返信してくれる
         <br />
-        ここに置いていこう。
+        エンジニアのための一人SNS
       </p>
       <p className="mt-3 text-[0.9375rem] leading-[1.8] text-muted-foreground">
         書いたことはすなAIが覚えていて、過去のあなたの投稿とつなげて返事をくれます。いいねもフォロワーもない、エンジニアのためのひとり砂場です。
