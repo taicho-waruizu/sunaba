@@ -26,13 +26,25 @@
 2. Neon で自分用のブランチを作成し、接続文字列を2種類コピーする
    - Connection pooling をオンにした URL(ホスト名に `-pooler` が付く):アプリ用
    - Connection pooling をオフにした URL:マイグレーション用
-3. `.env.example` をコピーして `.env.local` を作り、コピーした接続文字列を設定する
-   - `DATABASE_URL`:プーラー経由の URL(アプリが使う)
-   - `DATABASE_URL_UNPOOLED`:直接接続の URL(`db:generate` / `db:migrate` / `db:studio` が使う)
+3. `.env.example` をコピーして `.env.local` を作り、次の値をすべて設定する(足りない値があると、ビルドやログイン、マイグレーションがエラーになります)
 
    ```bash
    cp .env.example .env.local
    ```
+
+   - DB(手順 2 でコピーした接続文字列)
+     - `DATABASE_URL`:プーラー経由の URL(アプリが使う)
+     - `DATABASE_URL_UNPOOLED`:直接接続の URL(`db:generate` / `db:migrate` / `db:studio` が使う)
+   - Gemini
+     - `GOOGLE_GENERATIVE_AI_API_KEY`:[Google AI Studio](https://aistudio.google.com/apikey) で作った API キー
+   - Better Auth
+     - `BETTER_AUTH_SECRET`:32 文字以上のランダムな文字列。`openssl rand -base64 32` で作る
+     - `BETTER_AUTH_URL`:アプリの URL。ローカルは `http://localhost:3000` のままでよい
+   - GitHub OAuth(GitHub の [Developer settings](https://github.com/settings/developers) の「OAuth Apps」で、ローカル用の OAuth App を作る)
+     - Homepage URL:`http://localhost:3000`
+     - Authorization callback URL:`http://localhost:3000/api/auth/callback/github`
+     - `GITHUB_CLIENT_ID`:作った OAuth App の Client ID
+     - `GITHUB_CLIENT_SECRET`:「Generate a new client secret」で作った値(作った直後にしか表示されない)
 
 4. 依存パッケージをインストールする
 
@@ -62,6 +74,7 @@
 | `npm run db:generate` | スキーマの変更からマイグレーションファイルを生成する |
 | `npm run db:migrate`  | マイグレーションを DB に適用する                     |
 | `npm run db:studio`   | Drizzle Studio を起動して DB の中身を確認する        |
+| `npm run ai:check`    | Gemini で埋め込みと返信を作れるかを確認する          |
 
 ## ディレクトリ構成
 
