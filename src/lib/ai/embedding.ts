@@ -1,7 +1,10 @@
 import "server-only";
 import type { GoogleEmbeddingModelOptions } from "@ai-sdk/google";
 import { embed } from "ai";
-import { EMBEDDING_DIMENSIONS, embeddingModel } from "./models";
+import { EMBEDDING_DIMENSIONS, embeddingModel } from "@/lib/ai/models";
+
+/** 埋め込みを待つ時間の上限(やり直しも含む) */
+const EMBEDDING_TIMEOUT_MS = 20_000;
 
 /**
  * テキストを EMBEDDING_DIMENSIONS 次元のベクトルにする。
@@ -11,6 +14,7 @@ export async function embedText(text: string): Promise<number[]> {
   const { embedding } = await embed({
     model: embeddingModel,
     value: text,
+    abortSignal: AbortSignal.timeout(EMBEDDING_TIMEOUT_MS),
     providerOptions: {
       google: {
         outputDimensionality: EMBEDDING_DIMENSIONS,

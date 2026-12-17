@@ -8,7 +8,7 @@ const google = createGoogleGenerativeAI({
 });
 
 /** AI の返信を書くモデル */
-export const replyModel = google("gemini-3.8-flash");
+export const replyModel = google("gemini-3.5-flash-lite");
 
 /** 投稿をベクトルにするモデル */
 export const embeddingModel = google.embedding("gemini-embedding-2");

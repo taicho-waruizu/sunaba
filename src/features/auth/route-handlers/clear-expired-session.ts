@@ -12,7 +12,11 @@ import { auth } from "@/lib/auth";
  */
 export async function clearExpiredSession() {
   const requestHeaders = await headers();
-  const session = await auth.api.getSession({ headers: requestHeaders });
+  const session = await auth.api.getSession({
+    headers: requestHeaders,
+    // ここでは Cookie を延ばせないので、DB の期限だけが延びないようにする
+    query: { disableRefresh: true },
+  });
 
   // 別のタブで入り直したなどで、まだ有効なセッションがあれば何もしない
   // (GET で誰でも開ける URL なので、有効なセッションは消さない)
@@ -22,6 +26,17 @@ export async function clearExpiredSession() {
 
   // getSession は、署名が正しくない Cookie のときは Cookie を消さないので、
   // signOut で Better Auth の Cookie をまとめて消す
-  await auth.api.signOut({ headers: requestHeaders });
-  redirect("/?session=expired");
+  const { headers: signOutHeaders } = await auth.api.signOut({
+    headers: requestHeaders,
+    returnHeaders: true,
+  });
+
+  const response = new Response(null, {
+    status: 307,
+    headers: { Location: "/?session=expired" },
+  });
+  for (const cookie of signOutHeaders.getSetCookie()) {
+    response.headers.append("Set-Cookie", cookie);
+  }
+  return response;
 }

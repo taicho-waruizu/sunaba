@@ -1,5 +1,5 @@
 // Gemini の疎通確認スクリプト(npm run ai:check)
-// 埋め込みが 1536 次元で返ること、返信が1つ返ることを確かめる。
+// 埋め込みが 1536 次元で返ること、キャラごとに返信が返ることを確かめる。
 //
 // `server-only` を読み込むモジュールを Next.js の外で動かすため、
 // npm スクリプトで tsx に `--conditions=react-server` を付けている。
@@ -7,6 +7,7 @@
 import { embedText } from "@/lib/ai/embedding";
 import { EMBEDDING_DIMENSIONS } from "@/lib/ai/models";
 import { generateReply } from "@/lib/ai/reply";
+import { AI_CHARACTERS } from "@/lib/db/schema";
 
 const SAMPLE_POST =
   "今日は useEffect の依存配列でハマった。オブジェクトを入れたら毎回再実行されて、無限ループになってた。";
@@ -25,8 +26,14 @@ async function main() {
   );
 
   console.log("2. 返信");
-  const reply = await generateReply(SAMPLE_POST);
-  console.log(`   OK: ${reply}`);
+  for (const character of AI_CHARACTERS) {
+    const reply = await generateReply({
+      character,
+      content: SAMPLE_POST,
+      relatedPosts: [],
+    });
+    console.log(`   OK(${character}): ${reply}`);
+  }
 }
 
 main().catch((error: unknown) => {
