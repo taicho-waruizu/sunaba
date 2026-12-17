@@ -1,5 +1,6 @@
 import "server-only";
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
+import { currentStatus } from "@/features/ai-replies/data/stale-pending";
 import { db } from "@/lib/db/client";
 import {
   type AiCharacter,
@@ -42,10 +43,7 @@ export async function getTimeline(userId: string): Promise<TimelinePost[]> {
         reply: {
           id: aiReplies.id,
           character: aiReplies.character,
-          // アプリと DB の時計のずれに影響されないよう、DB の時刻で比べる
-          status: sql<AiReplyStatus>`case
-          when ${aiReplies.status} = 'pending' and ${aiReplies.updatedAt} < now() - interval '2 minutes'
-          then 'failed' else ${aiReplies.status} end`,
+          status: currentStatus(aiReplies),
           content: aiReplies.content,
         },
       })

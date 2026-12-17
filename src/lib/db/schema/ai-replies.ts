@@ -12,6 +12,7 @@ import {
   timestamp,
   unique,
   uniqueIndex,
+  vector,
 } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 import { posts, validContentSql } from "./posts";
@@ -53,6 +54,11 @@ export const aiReplies = pgTable(
     content: text("content"),
     // 根拠にした過去の投稿の ID。配列なので外部キーにできず、削除された投稿の ID が残ることがある
     relatedPostIds: bigint("related_post_ids", { mode: "number" })
+      .array()
+      .notNull()
+      .default(sql`'{}'::bigint[]`),
+    // 根拠にした、会話での過去の発言(ai_reply_messages)の ID
+    relatedMessageIds: bigint("related_message_ids", { mode: "number" })
       .array()
       .notNull()
       .default(sql`'{}'::bigint[]`),
@@ -104,7 +110,13 @@ export const aiReplyMessages = pgTable(
       .default("pending"),
     // キャラの返事は done になるまで null
     content: text("content"),
+    // ユーザーの発言だけに入る。キャラの返事は検索の対象にしない。次元数は posts.embedding と同じ
+    embedding: vector("embedding", { dimensions: 1536 }),
     relatedPostIds: bigint("related_post_ids", { mode: "number" })
+      .array()
+      .notNull()
+      .default(sql`'{}'::bigint[]`),
+    relatedMessageIds: bigint("related_message_ids", { mode: "number" })
       .array()
       .notNull()
       .default(sql`'{}'::bigint[]`),

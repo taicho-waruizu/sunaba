@@ -30,7 +30,7 @@ async function main() {
     const reply = await generateReply({
       character,
       content: SAMPLE_POST,
-      relatedPosts: [],
+      relatedTexts: [],
     });
     console.log(`   OK(${character}): ${reply}`);
   }
