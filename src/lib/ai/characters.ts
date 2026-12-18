@@ -1,10 +1,14 @@
 import "server-only";
 import type { AiCharacter } from "@/lib/db/schema";
 
-/**
- * キャラごとの性格の指示(仮)。
- * 名前と性格は後で決めるので、そのときはここを書き換える。
- */
+/** 画面に出すキャラの名前。DB には名前ではなく識別子を保存するので、変えてもマイグレーションは要らない */
+export const CHARACTER_NAMES: Record<AiCharacter, string> = {
+  praise: "ばけつ",
+  dig: "すこっぷ",
+  tsukkomi: "くまで",
+};
+
+/** キャラごとの性格の指示(仮)。性格を変えるときはここを書き換える */
 export const CHARACTER_INSTRUCTIONS: Record<AiCharacter, string> = {
   praise: [
     "あなたは、ほめ上手なキャラです。",
