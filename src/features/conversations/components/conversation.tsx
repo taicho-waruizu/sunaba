@@ -15,6 +15,7 @@ import {
   getConversation,
 } from "@/features/conversations/data/get-conversation";
 import { splitTag } from "@/features/posts/tags";
+import { CHARACTER_NAMES } from "@/lib/ai/characters";
 import type { AiReplyStatus } from "@/lib/db/schema";
 import { getCurrentUser } from "@/lib/session";
 
@@ -75,6 +76,7 @@ export async function Conversation({ id }: { id: string }) {
 
   const { post, reply, messages, relatedPosts, sentCount, remainingMessages } =
     conversation;
+  const characterName = CHARACTER_NAMES[reply.character];
   const isWaiting = messages.some(({ status }) => status === "pending");
   const { tag, body } = splitTag(post.content);
   // セッションを読んだあとなので、リクエストのたびの現在時刻になる
@@ -99,7 +101,7 @@ export async function Conversation({ id }: { id: string }) {
             )}
             {reply.status === "done" && relatedPosts.length > 0 && (
               <RelatedPosts
-                character={reply.character}
+                character={characterName}
                 posts={relatedPosts}
                 now={now}
               />
@@ -113,9 +115,9 @@ export async function Conversation({ id }: { id: string }) {
         <ul className="flex flex-col gap-3 border-t border-muted-foreground/15 px-4 pt-4 pb-6">
           <li>
             <CharacterMessage
-              character={reply.character}
+              character={characterName}
               message={reply}
-              pendingText={`${reply.character}が過去の投稿を読んでいます…`}
+              pendingText={`${characterName}が過去の投稿を読んでいます…`}
             />
           </li>
           {messages.map((message) => (
@@ -126,9 +128,9 @@ export async function Conversation({ id }: { id: string }) {
                 </p>
               ) : (
                 <CharacterMessage
-                  character={reply.character}
+                  character={characterName}
                   message={message}
-                  pendingText={`${reply.character}が考えています…`}
+                  pendingText={`${characterName}が考えています…`}
                 />
               )}
             </li>
@@ -141,7 +143,7 @@ export async function Conversation({ id }: { id: string }) {
             {remainingMessages > 0 ? (
               <MessageForm
                 aiReplyId={reply.id}
-                character={reply.character}
+                character={characterName}
                 sentCount={sentCount}
                 remainingMessages={remainingMessages}
                 isWaiting={isWaiting}
