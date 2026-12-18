@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { MessageIcon, ShovelIcon } from "@/components/icons";
 import { PendingReplyRefresher } from "@/features/ai-replies/components/pending-reply-refresher";
-import { MessageIcon, ShovelIcon } from "@/features/landing/components/icons";
 import {
   getTimeline,
   type TimelinePost,
