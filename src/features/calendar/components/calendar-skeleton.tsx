@@ -5,7 +5,7 @@ export function CalendarSkeleton() {
   return (
     <div aria-busy="true" className="contents">
       <p className="sr-only">読み込み中</p>
-      <ActivityHeader streak={null} />
+      <ActivityHeader />
       <div className="grid grid-cols-3 gap-2">
         {["streak", "month", "total"].map((key) => (
           <div

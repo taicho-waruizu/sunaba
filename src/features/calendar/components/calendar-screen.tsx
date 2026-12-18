@@ -85,7 +85,7 @@ async function CalendarContent({
       {monthPosts.some(({ replyStatus }) => replyStatus === "pending") && (
         <PendingReplyRefresher />
       )}
-      <ActivityHeader streak={streak} />
+      <ActivityHeader />
       <ActivityStats streak={streak} thisMonth={thisMonth} total={total} />
       <MonthActivity
         key={month}
