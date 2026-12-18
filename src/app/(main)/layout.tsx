@@ -3,12 +3,12 @@ import { AppNav } from "@/features/navigation/components/app-nav";
 
 // ログイン後の画面の共通レイアウト。
 // スマホでは下に固定したナビの分だけ、中身の下に余白をあける。
-// PC では Twitter のようにナビと中身をまとめて中央に寄せ、ナビを中身のすぐ横に置く
+// PC では Twitter のようにナビと中身をまとめて中央に寄せ、ナビと中身の間に少しすき間をあける
 export default function MainLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <SessionKeeper />
-      <div className="flex flex-1 flex-col md:flex-row md:justify-center">
+      <div className="flex flex-1 flex-col md:flex-row md:justify-center md:gap-8">
         <AppNav />
         <div className="flex min-w-0 flex-1 flex-col md:max-w-xl pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
           {children}
