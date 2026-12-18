@@ -3,6 +3,7 @@ import { LoadErrorBoundary } from "@/components/load-error-boundary";
 import { CurrentUser } from "@/features/auth/components/current-user";
 import { PostForm } from "@/features/posts/components/post-form";
 import { Timeline } from "@/features/posts/components/timeline";
+import { TimelineSkeleton } from "@/features/posts/components/timeline-skeleton";
 
 // 投稿のあとに after() で返信を作る時間の上限(秒)。このページから呼ぶ Server Action に効く。
 // 返信は最大80秒ほどかかり、2分たつと失敗として扱うので、2分にする
@@ -20,7 +21,7 @@ export default function HomePage() {
       </LoadErrorBoundary>
       <PostForm />
       <LoadErrorBoundary message="投稿を読み込めませんでした。">
-        <Suspense fallback={<p>読み込み中…</p>}>
+        <Suspense fallback={<TimelineSkeleton />}>
           <Timeline />
         </Suspense>
       </LoadErrorBoundary>
