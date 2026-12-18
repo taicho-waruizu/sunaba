@@ -6,6 +6,7 @@ import {
   type TimelinePost,
 } from "@/features/posts/data/get-timeline";
 import { splitTag } from "@/features/posts/tags";
+import { CHARACTER_NAMES } from "@/lib/ai/characters";
 import { getCurrentUser } from "@/lib/session";
 
 const TIME_ZONE = "Asia/Tokyo";
@@ -148,6 +149,8 @@ function Reply({
   postId: number;
   reply: TimelinePost["reply"];
 }) {
+  const characterName = CHARACTER_NAMES[reply.character];
+
   if (reply.status === "pending") {
     return (
       <div
@@ -159,7 +162,7 @@ function Reply({
           <span className="size-1.5 animate-pulse rounded-full bg-accent-foreground/60 [animation-delay:200ms]" />
           <span className="size-1.5 animate-pulse rounded-full bg-accent-foreground/30 [animation-delay:400ms]" />
         </span>
-        {reply.character}が過去の投稿を読んでいます…
+        {characterName}が過去の投稿を読んでいます…
       </div>
     );
   }
@@ -167,7 +170,7 @@ function Reply({
   if (reply.status === "failed") {
     return (
       <p className="mt-1 ml-6 rounded-2xl bg-muted-foreground/5 px-4 py-3 text-[0.8125rem] text-muted-foreground">
-        {reply.character}が返信できませんでした。
+        {characterName}が返信できませんでした。
       </p>
     );
   }
@@ -176,7 +179,7 @@ function Reply({
     <div className="mt-1 ml-6 flex flex-col gap-2 rounded-2xl bg-accent p-4">
       <p className="flex items-center gap-1.5 text-[0.8125rem] font-bold text-accent-foreground">
         <ShovelIcon className="size-4" />
-        {reply.character}
+        {characterName}
       </p>
       <p className="whitespace-pre-wrap break-words text-sm leading-[1.8]">
         {reply.content}
