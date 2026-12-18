@@ -16,7 +16,7 @@ const features = [
   },
   {
     Icon: MessageIcon,
-    title: "すなAIが返事をくれる",
+    title: "AIが返事をくれる",
     description: "過去の投稿を読んだうえでコメントが届きます",
   },
   {
@@ -45,7 +45,7 @@ export function LandingPage() {
         エンジニアのための一人SNS
       </p>
       <p className="mt-3 text-[0.9375rem] leading-[1.8] text-muted-foreground">
-        書いたことはすなAIが覚えていて、過去のあなたの投稿とつなげて返事をくれます。いいねもフォロワーもない、エンジニアのためのひとり砂場です。
+        書いたことはAIが覚えていて、過去のあなたの投稿とつなげて返事をくれます。いいねもフォロワーもない、エンジニアのためのひとり砂場です。
       </p>
 
       <ul className="mt-8 flex flex-col gap-4">
