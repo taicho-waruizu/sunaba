@@ -1,5 +1,6 @@
 import "server-only";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { currentStatus } from "@/features/ai-replies/data/stale-pending";
 import { MAX_USER_MESSAGES } from "@/features/conversations/data/insert-message";
 import { db } from "@/lib/db/client";
@@ -29,6 +30,16 @@ export type Conversation = {
     // キャラの返事は done のときだけ入る
     content: string | null;
   }[];
+  /**
+   * 最初の返信が根拠にした過去の投稿。似ている順。
+   * similarity は元の投稿とのコサイン類似度で、どちらかの埋め込みがないときは null
+   */
+  relatedPosts: {
+    id: number;
+    content: string;
+    createdAt: Date;
+    similarity: number | null;
+  }[];
   /** これまでに発言した数 */
   sentCount: number;
   /** あと何回発言できるか */
@@ -56,6 +67,7 @@ export async function getConversation(
         status: currentStatus(aiReplies),
         content: aiReplies.content,
       },
+      relatedPostIds: aiReplies.relatedPostIds,
     })
     .from(posts)
     .innerJoin(aiReplies, eq(aiReplies.postId, posts.id))
@@ -65,7 +77,24 @@ export async function getConversation(
     return null;
   }
 
-  const messages = await db
+  const { relatedPostIds, ...rest } = row;
+  const [messages, relatedPosts] = await Promise.all([
+    getMessages(rest.reply.id),
+    getRelatedPosts(userId, rest.post.id, relatedPostIds),
+  ]);
+
+  const sentCount = messages.filter(({ role }) => role === "user").length;
+  return {
+    ...rest,
+    messages,
+    relatedPosts,
+    sentCount,
+    remainingMessages: Math.max(0, MAX_USER_MESSAGES - sentCount),
+  };
+}
+
+function getMessages(aiReplyId: number) {
+  return db
     .select({
       id: aiReplyMessages.id,
       role: aiReplyMessages.role,
@@ -73,14 +102,38 @@ export async function getConversation(
       content: aiReplyMessages.content,
     })
     .from(aiReplyMessages)
-    .where(eq(aiReplyMessages.aiReplyId, row.reply.id))
+    .where(eq(aiReplyMessages.aiReplyId, aiReplyId))
     .orderBy(asc(aiReplyMessages.id));
+}
 
-  const sentCount = messages.filter(({ role }) => role === "user").length;
-  return {
-    ...row,
-    messages,
-    sentCount,
-    remainingMessages: Math.max(0, MAX_USER_MESSAGES - sentCount),
-  };
+// 根拠にした投稿と比べるための、元の投稿
+const originalPosts = alias(posts, "original_posts");
+
+/**
+ * 根拠にした過去の投稿を、元の投稿と似ている順に返す。
+ * 削除された投稿の ID が残っていることがあるので、見つかったものだけを返す
+ */
+async function getRelatedPosts(
+  userId: string,
+  postId: number,
+  relatedPostIds: number[],
+): Promise<Conversation["relatedPosts"]> {
+  if (relatedPostIds.length === 0) {
+    return [];
+  }
+  // 埋め込みがないときは null になる
+  const similarity = sql<
+    number | null
+  >`1 - (${posts.embedding} <=> ${originalPosts.embedding})`.mapWith(Number);
+  return db
+    .select({
+      id: posts.id,
+      content: posts.content,
+      createdAt: posts.createdAt,
+      similarity,
+    })
+    .from(posts)
+    .innerJoin(originalPosts, eq(originalPosts.id, postId))
+    .where(and(eq(posts.userId, userId), inArray(posts.id, relatedPostIds)))
+    .orderBy(sql`${similarity} desc nulls last`, desc(posts.id));
 }
