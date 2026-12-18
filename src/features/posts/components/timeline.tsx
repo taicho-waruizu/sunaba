@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { MessageIcon, ShovelIcon } from "@/components/icons";
+import { MessageIcon } from "@/components/icons";
+import { CharacterIcon } from "@/features/ai-replies/components/character-icon";
 import { PendingReplyRefresher } from "@/features/ai-replies/components/pending-reply-refresher";
 import {
   getTimeline,
@@ -178,7 +179,7 @@ function Reply({
   return (
     <div className="mt-1 ml-6 flex flex-col gap-2 rounded-2xl bg-accent p-4">
       <p className="flex items-center gap-1.5 text-[0.8125rem] font-bold text-accent-foreground">
-        <ShovelIcon className="size-4" />
+        <CharacterIcon character={reply.character} className="size-4" />
         {characterName}
       </p>
       <p className="whitespace-pre-wrap break-words text-sm leading-[1.8]">
