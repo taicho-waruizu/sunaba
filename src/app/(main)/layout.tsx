@@ -3,7 +3,8 @@ import { AppNav } from "@/features/navigation/components/app-nav";
 
 // ログイン後の画面の共通レイアウト。
 // スマホでは下に固定したナビの分だけ、中身の下に余白をあける。
-// PC では Twitter のようにナビと中身をまとめて中央に寄せ、ナビと中身の間に少しすき間をあける
+// PC では Twitter のようにナビと中身をまとめて中央に寄せ、ナビと中身の間に少しすき間をあける。
+// 横の区切り線はナビの縦線とつながるように、このすき間(とホームの p-6)の分だけ左に伸ばしている
 export default function MainLayout({ children }: LayoutProps<"/">) {
   return (
     <>

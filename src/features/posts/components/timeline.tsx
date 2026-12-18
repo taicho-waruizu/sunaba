@@ -88,21 +88,21 @@ export async function Timeline() {
       {timeline.some(({ reply }) => reply.status === "pending") && (
         <PendingReplyRefresher />
       )}
-      <div className="flex w-full flex-col">
+      <div className="flex w-full flex-col md:-mr-6 md:-ml-14 md:w-auto md:self-stretch">
         {groups.map((group) => (
           <section
             key={group.key}
             aria-label={group.label}
             className="border-t border-muted-foreground/15"
           >
-            <h2 className="pt-4 text-[0.8125rem] font-bold text-muted-foreground">
+            <h2 className="pt-4 text-[0.8125rem] font-bold text-muted-foreground md:pr-6 md:pl-14">
               {group.label}
             </h2>
             <ul className="flex flex-col">
               {group.posts.map((post) => (
                 <li
                   key={post.id}
-                  className="border-b border-muted-foreground/15 py-4 last:border-b-0"
+                  className="border-b border-muted-foreground/15 py-4 last:border-b-0 md:pr-6 md:pl-14"
                 >
                   <PostItem post={post} />
                 </li>
