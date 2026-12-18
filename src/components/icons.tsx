@@ -27,7 +27,6 @@ export function ShovelIcon(props: ComponentProps<"svg">) {
   );
 }
 
-// Tabler Icons に合う形がないので、ShovelIcon に合わせて描いたもの
 export function BucketIcon(props: ComponentProps<"svg">) {
   return (
     <Icon {...props}>
@@ -38,7 +37,6 @@ export function BucketIcon(props: ComponentProps<"svg">) {
   );
 }
 
-// Tabler Icons に合う形がないので、ShovelIcon に合わせて描いたもの
 export function RakeIcon(props: ComponentProps<"svg">) {
   return (
     <Icon {...props}>
