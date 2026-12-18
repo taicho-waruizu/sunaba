@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState, useRef } from "react";
+import { useActionState, useRef, useState } from "react";
 import {
   type CreatePostState,
   createPost,
 } from "@/features/posts/actions/create-post";
 import { POST_TAGS, type PostTag, toggleTag } from "@/features/posts/tags";
-import { parseContent } from "@/lib/post-content";
+import { isBlank, parseContent } from "@/lib/post-content";
 
 const initialState: CreatePostState = { status: "idle" };
 
@@ -47,6 +47,15 @@ export function PostForm() {
     initialState,
   );
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // 本文が空のあいだは投稿ボタンを押せなくする
+  const [isEmpty, setIsEmpty] = useState(true);
+
+  // 送信が終わるとフォームが defaultValue に戻るので、それに合わせて空かどうかを直す
+  const [prevState, setPrevState] = useState(state);
+  if (state !== prevState) {
+    setPrevState(state);
+    setIsEmpty(state.status === "error" ? isBlank(state.content) : true);
+  }
 
   // タグは本文の先頭に書き込む。送信後にフォームが空になったときも一緒に消える
   function handleTagClick(tag: PostTag) {
@@ -55,6 +64,7 @@ export function PostForm() {
       return;
     }
     textarea.value = toggleTag(textarea.value, tag);
+    setIsEmpty(isBlank(textarea.value));
     textarea.focus();
     textarea.setSelectionRange(textarea.value.length, textarea.value.length);
   }
@@ -75,6 +85,7 @@ export function PostForm() {
         rows={2}
         // 投稿が終わるとフォームが空になるので、送信中に書いた文が消えないように止める
         readOnly={isPending}
+        onChange={(event) => setIsEmpty(isBlank(event.target.value))}
         placeholder="今日なにした? 1行でもOK"
         defaultValue={state.status === "error" ? state.content : ""}
         className="w-full resize-none rounded-2xl border border-muted-foreground/25 bg-white px-4 py-3 text-[0.9375rem] leading-relaxed placeholder:text-muted-foreground/70 focus:border-accent-foreground focus:outline-none"
@@ -100,7 +111,7 @@ export function PostForm() {
         </div>
         <button
           type="submit"
-          disabled={isPending}
+          disabled={isPending || isEmpty}
           className="shrink-0 rounded-xl bg-accent-foreground px-5 py-2.5 text-[0.9375rem] font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {isPending ? "投稿中…" : "投稿する"}

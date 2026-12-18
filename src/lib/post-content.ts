@@ -18,8 +18,8 @@ export function countContent(content: string): number {
   return [...normalizeContent(content)].length;
 }
 
-/** 空白や見えない文字(ゼロ幅スペースなど)だけなら true */
-function isBlank(content: string): boolean {
+/** 空白や見えない文字(ゼロ幅スペースなど)だけなら true。送信ボタンを押せるかどうかにも使う */
+export function isBlank(content: string): boolean {
   return (
     content.replace(
       /[\s\p{Cc}\p{Default_Ignorable_Code_Point}\u2800]/gu,

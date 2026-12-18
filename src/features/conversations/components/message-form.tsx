@@ -6,7 +6,7 @@ import {
   sendMessage,
 } from "@/features/conversations/actions/send-message";
 import { useMessageDraft } from "@/features/conversations/components/message-draft";
-import { parseContent } from "@/lib/post-content";
+import { isBlank, parseContent } from "@/lib/post-content";
 
 const initialState: SendMessageState = { status: "idle" };
 
@@ -78,7 +78,7 @@ export function MessageForm({
       )}
       <button
         type="submit"
-        disabled={isPending || isWaiting}
+        disabled={isPending || isWaiting || isBlank(draft)}
         className="self-end rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
       >
         {isPending ? "送信中…" : "送る"}
