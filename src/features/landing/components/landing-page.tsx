@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import { AuthMessage } from "@/features/auth/components/auth-message";
-import { SignInButton } from "@/features/auth/components/sign-in-button";
 import {
   CalendarIcon,
   MessageIcon,
   PencilIcon,
   ShovelIcon,
-} from "@/features/landing/components/icons";
+} from "@/components/icons";
+import { AuthMessage } from "@/features/auth/components/auth-message";
+import { SignInButton } from "@/features/auth/components/sign-in-button";
 
 const features = [
   {
