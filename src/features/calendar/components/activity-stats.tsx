@@ -11,7 +11,7 @@ export function ActivityStats({ streak, thisMonth, total }: Props) {
   const stats = [
     { label: "連続", value: streak, unit: "日", highlight: true },
     { label: "今月", value: thisMonth, unit: "回", highlight: false },
-    { label: "これまで", value: total, unit: "回", highlight: false },
+    { label: "累計", value: total, unit: "回", highlight: false },
   ];
 
   return (
