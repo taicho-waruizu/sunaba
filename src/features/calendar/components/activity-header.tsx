@@ -7,12 +7,6 @@ export function ActivityHeader({ streak }: { streak: number | null }) {
       <h1 className="font-heading text-xl font-bold tracking-[0.04em]">
         ふりかえり
       </h1>
-      {streak !== null && streak > 0 && (
-        <p className="flex items-center gap-1 rounded-full bg-streak-muted px-3 py-1.5 text-sm font-bold text-streak">
-          <Flame className="size-4" aria-hidden="true" />
-          {streak}日連続
-        </p>
-      )}
     </header>
   );
 }
