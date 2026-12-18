@@ -6,6 +6,7 @@ import {
   sendMessage,
 } from "@/features/conversations/actions/send-message";
 import { useMessageDraft } from "@/features/conversations/components/message-draft";
+import { parseContent } from "@/lib/post-content";
 
 const initialState: SendMessageState = { status: "idle" };
 
@@ -27,6 +28,12 @@ export function MessageForm({
     previousState: SendMessageState,
     formData: FormData,
   ): Promise<SendMessageState> => {
+    // 空や文字数オーバーはサーバーに送る前に知らせる。サーバー側でも同じ確認をする
+    const parsed = parseContent(formData.get("content"));
+    if (!parsed.ok) {
+      return { status: "error", message: parsed.message };
+    }
+
     try {
       const result = await sendMessage(previousState, formData);
       if (result.status === "success") {

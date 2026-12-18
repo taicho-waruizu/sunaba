@@ -6,6 +6,7 @@ import {
   createPost,
 } from "@/features/posts/actions/create-post";
 import { POST_TAGS, type PostTag, toggleTag } from "@/features/posts/tags";
+import { parseContent } from "@/lib/post-content";
 
 const initialState: CreatePostState = { status: "idle" };
 
@@ -17,6 +18,16 @@ async function submitPost(
   previousState: CreatePostState,
   formData: FormData,
 ): Promise<CreatePostState> {
+  // 空や文字数オーバーはサーバーに送る前に知らせる。サーバー側でも同じ確認をする
+  const parsed = parseContent(formData.get("content"));
+  if (!parsed.ok) {
+    return {
+      status: "error",
+      message: parsed.message,
+      content: String(formData.get("content") ?? ""),
+    };
+  }
+
   try {
     return await createPost(previousState, formData);
   } catch {
