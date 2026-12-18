@@ -110,7 +110,7 @@ export async function Conversation({ id }: { id: string }) {
           </p>
         </article>
         {/* 元の投稿と、返信・会話の区切り */}
-        <ul className="flex flex-col gap-3 border-t border-muted-foreground/15 px-4 pt-4 pb-6">
+        <ul className="flex flex-col gap-3 border-t border-muted-foreground/15 px-4 pt-4 pb-6 md:-ml-8 md:pl-12">
           <li>
             <CharacterMessage
               character={reply.character}
@@ -136,7 +136,7 @@ export async function Conversation({ id }: { id: string }) {
         </ul>
       </div>
       {reply.status === "done" && (
-        <div className="sticky bottom-0 mt-auto w-full border-t border-muted-foreground/15 bg-background/95 backdrop-blur">
+        <div className="sticky bottom-0 mt-auto w-full md:-ml-8 md:w-[calc(100%+2rem)] md:pl-8 border-t border-muted-foreground/15 bg-background/95 backdrop-blur">
           <div className="mx-auto w-full max-w-xl px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {remainingMessages > 0 ? (
               <MessageForm
