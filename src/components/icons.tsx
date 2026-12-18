@@ -27,6 +27,29 @@ export function ShovelIcon(props: ComponentProps<"svg">) {
   );
 }
 
+// Tabler Icons に合う形がないので、ShovelIcon に合わせて描いたもの
+export function BucketIcon(props: ComponentProps<"svg">) {
+  return (
+    <Icon {...props}>
+      <path d="M6 10a6 6 0 0 1 12 0" />
+      <path d="M4 10h16" />
+      <path d="M5.5 10l1.3 8.8a2 2 0 0 0 2 1.7h6.4a2 2 0 0 0 2 -1.7l1.3 -8.8" />
+    </Icon>
+  );
+}
+
+// Tabler Icons に合う形がないので、ShovelIcon に合わせて描いたもの
+export function RakeIcon(props: ComponentProps<"svg">) {
+  return (
+    <Icon {...props}>
+      <g transform="rotate(45 12 12)">
+        <path d="M12 2v17" />
+        <path d="M6 19v-4a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v4" />
+      </g>
+    </Icon>
+  );
+}
+
 export function PencilIcon(props: ComponentProps<"svg">) {
   return (
     <Icon {...props}>
