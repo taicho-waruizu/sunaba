@@ -86,3 +86,16 @@ function CharacterMessage({
     </div>
   );
 }
+
+/** Conversation を読み込んでいる間に出す仮の表示 */
+export function ConversationSkeleton() {
+  return (
+    <div role="status" className="flex w-full flex-col gap-4">
+      <span className="sr-only">会話を読み込んでいます</span>
+      <div aria-hidden="true" className="contents">
+        <span className="block h-16 rounded-md bg-muted-foreground/10 motion-safe:animate-pulse" />
+        <span className="mr-8 block h-24 rounded-md bg-muted motion-safe:animate-pulse" />
+      </div>
+    </div>
+  );
+}

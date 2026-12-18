@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoadErrorBoundary } from "@/components/load-error-boundary";
-import { Conversation } from "@/features/conversations/components/conversation";
+import {
+  Conversation,
+  ConversationSkeleton,
+} from "@/features/conversations/components/conversation";
 import { MessageDraftProvider } from "@/features/conversations/components/message-draft";
 
 // 発言のあとに after() で返事を作る時間の上限(秒)。このページから呼ぶ Server Action に効く。
@@ -17,7 +20,7 @@ export default function PostPage({ params }: PageProps<"/posts/[id]">) {
       </Link>
       <MessageDraftProvider>
         <LoadErrorBoundary message="会話を読み込めませんでした。">
-          <Suspense fallback={<p>読み込み中…</p>}>
+          <Suspense fallback={<ConversationSkeleton />}>
             {params.then(({ id }) => (
               <Conversation id={id} />
             ))}
