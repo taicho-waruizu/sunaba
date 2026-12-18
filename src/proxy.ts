@@ -34,5 +34,11 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // ログイン後の画面を増やしたらここに足す
-  matcher: ["/", "/home/:path*", "/posts/:path*", "/me/:path*"],
+  matcher: [
+    "/",
+    "/home/:path*",
+    "/posts/:path*",
+    "/calendar/:path*",
+    "/me/:path*",
+  ],
 };
