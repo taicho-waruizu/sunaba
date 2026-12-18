@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 236">
+<title>すなば</title>
+<rect width="236" height="236" rx="39.85" fill="#1f6f66"/>
+<g fill="none" stroke="#fbf8f3" stroke-linecap="round">
+<path stroke-width="10" d="M65 207H183"/>
+<g transform="translate(104.85 121.4) rotate(-14.7)">
+<path stroke-width="10" d="M-32.15 -92H32.15"/>
+<path stroke-width="12" d="M0 -88V27.2"/>
+<path fill="#fbf8f3" stroke="none" d="M-26.95 17.2H26.95A10.05 10.05 0 0 1 37 27.25V55.4A34.1 34.1 0 0 1 2.9 89.5H-2.9A34.1 34.1 0 0 1 -37 55.4V27.25A10.05 10.05 0 0 1 -26.95 17.2Z"/>
+</g>
+</g>
+</svg>
