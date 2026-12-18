@@ -5,8 +5,13 @@ import {
   type CreatePostState,
   createPost,
 } from "@/features/posts/actions/create-post";
-import { POST_TAGS, type PostTag, toggleTag } from "@/features/posts/tags";
-import { isBlank, parseContent } from "@/lib/post-content";
+import {
+  isBodyBlank,
+  POST_TAGS,
+  type PostTag,
+  toggleTag,
+} from "@/features/posts/tags";
+import { parseContent } from "@/lib/post-content";
 
 const initialState: CreatePostState = { status: "idle" };
 
@@ -20,10 +25,10 @@ async function submitPost(
 ): Promise<CreatePostState> {
   // 空や文字数オーバーはサーバーに送る前に知らせる。サーバー側でも同じ確認をする
   const parsed = parseContent(formData.get("content"));
-  if (!parsed.ok) {
+  if (!parsed.ok || isBodyBlank(parsed.content)) {
     return {
       status: "error",
-      message: parsed.message,
+      message: parsed.ok ? "本文を入力してください。" : parsed.message,
       content: String(formData.get("content") ?? ""),
     };
   }
@@ -47,14 +52,14 @@ export function PostForm() {
     initialState,
   );
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  // 本文が空のあいだは投稿ボタンを押せなくする
+  // 本文が空(タグだけのときも)のあいだは投稿ボタンを押せなくする
   const [isEmpty, setIsEmpty] = useState(true);
 
   // 送信が終わるとフォームが defaultValue に戻るので、それに合わせて空かどうかを直す
   const [prevState, setPrevState] = useState(state);
   if (state !== prevState) {
     setPrevState(state);
-    setIsEmpty(state.status === "error" ? isBlank(state.content) : true);
+    setIsEmpty(state.status === "error" ? isBodyBlank(state.content) : true);
   }
 
   // タグは本文の先頭に書き込む。送信後にフォームが空になったときも一緒に消える
@@ -64,7 +69,7 @@ export function PostForm() {
       return;
     }
     textarea.value = toggleTag(textarea.value, tag);
-    setIsEmpty(isBlank(textarea.value));
+    setIsEmpty(isBodyBlank(textarea.value));
     textarea.focus();
     textarea.setSelectionRange(textarea.value.length, textarea.value.length);
   }
@@ -85,7 +90,7 @@ export function PostForm() {
         rows={2}
         // 投稿が終わるとフォームが空になるので、送信中に書いた文が消えないように止める
         readOnly={isPending}
-        onChange={(event) => setIsEmpty(isBlank(event.target.value))}
+        onChange={(event) => setIsEmpty(isBodyBlank(event.target.value))}
         placeholder="今日なにした? 1行でもOK"
         defaultValue={state.status === "error" ? state.content : ""}
         className="w-full resize-none rounded-2xl border border-muted-foreground/25 bg-white px-4 py-3 text-[0.9375rem] leading-relaxed placeholder:text-muted-foreground/70 focus:border-accent-foreground focus:outline-none"

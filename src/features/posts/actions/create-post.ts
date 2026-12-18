@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { after } from "next/server";
 import { generateFirstReply } from "@/features/ai-replies/generate-first-reply";
 import { insertPost } from "@/features/posts/data/insert-post";
+import { isBodyBlank } from "@/features/posts/tags";
 import { logError } from "@/lib/log-error";
 import { parseContent } from "@/lib/post-content";
 import { type CurrentUser, getOptionalUser } from "@/lib/session";
@@ -45,6 +46,10 @@ export async function createPost(
   const parsed = parseContent(input);
   if (!parsed.ok) {
     return { status: "error", message: parsed.message, content };
+  }
+  // 「#学んだ 」のようにタグだけの投稿は、中身がないので受け付けない
+  if (isBodyBlank(parsed.content)) {
+    return { status: "error", message: "本文を入力してください。", content };
   }
 
   let inserted: Awaited<ReturnType<typeof insertPost>>;
