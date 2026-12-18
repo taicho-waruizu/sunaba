@@ -135,9 +135,10 @@ export async function Conversation({ id }: { id: string }) {
           ))}
         </ul>
       </div>
+      {/* スマホでは下に固定したナビに隠れないよう、ナビの上に止める。画面の下の余白はナビが持つ */}
       {reply.status === "done" && (
-        <div className="sticky bottom-0 mt-auto w-full border-t border-muted-foreground/15 bg-background/95 backdrop-blur">
-          <div className="mx-auto w-full max-w-xl px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] mt-auto w-full border-t border-muted-foreground/15 bg-background/95 backdrop-blur md:bottom-0">
+          <div className="mx-auto w-full max-w-xl px-4 pt-3 pb-3 md:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {remainingMessages > 0 ? (
               <MessageForm
                 aiReplyId={reply.id}
