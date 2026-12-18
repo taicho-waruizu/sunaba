@@ -4,7 +4,7 @@ import { ArrowLeftIcon } from "@/components/icons";
 /** スレッドの画面の上に出すヘッダー。左にタイムラインへ戻るボタン、真ん中に画面の名前 */
 export function ThreadHeader() {
   return (
-    <header className="sticky top-0 z-10 w-full md:-ml-8 md:w-[calc(100%+2rem)] md:pl-8 border-b border-muted-foreground/15 bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-10 w-full border-b border-muted-foreground/15 bg-background/95 backdrop-blur">
       <div className="mx-auto grid h-14 w-full max-w-xl grid-cols-[2.5rem_1fr_2.5rem] items-center px-2">
         <Link
           href="/home"
