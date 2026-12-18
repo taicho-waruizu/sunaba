@@ -12,3 +12,20 @@ export async function CurrentUser() {
     </div>
   );
 }
+
+/** CurrentUser を読み込んでいる間に出す仮の表示 */
+export function CurrentUserSkeleton() {
+  return (
+    <div role="status" className="flex h-8 items-center gap-4">
+      <span className="sr-only">ログイン中のユーザーを読み込んでいます</span>
+      <span
+        aria-hidden="true"
+        className="block h-4 w-48 rounded-full bg-muted-foreground/10 motion-safe:animate-pulse"
+      />
+      <span
+        aria-hidden="true"
+        className="block h-7 w-20 rounded-md bg-muted-foreground/10 motion-safe:animate-pulse"
+      />
+    </div>
+  );
+}
