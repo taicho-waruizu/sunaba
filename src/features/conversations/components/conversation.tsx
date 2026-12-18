@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LinkIcon, ShovelIcon } from "@/components/icons";
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { PendingReplyRefresher } from "@/features/ai-replies/components/pending-reply-refresher";
 import { MessageForm } from "@/features/conversations/components/message-form";
 import {
@@ -90,6 +97,13 @@ export async function Conversation({ id }: { id: string }) {
                 #{tag}
               </span>
             )}
+            {reply.status === "done" && relatedPosts.length > 0 && (
+              <RelatedPosts
+                character={reply.character}
+                posts={relatedPosts}
+                now={now}
+              />
+            )}
           </div>
           <p className="whitespace-pre-wrap break-words text-base leading-[1.8]">
             {body}
@@ -120,13 +134,6 @@ export async function Conversation({ id }: { id: string }) {
             </li>
           ))}
         </ul>
-        {reply.status === "done" && relatedPosts.length > 0 && (
-          <RelatedPosts
-            character={reply.character}
-            posts={relatedPosts}
-            now={now}
-          />
-        )}
       </div>
       {reply.status === "done" && (
         <div className="sticky bottom-0 mt-auto w-full border-t border-muted-foreground/15 bg-background/95 backdrop-blur">
@@ -197,7 +204,10 @@ function CharacterMessage({
   );
 }
 
-/** 最初の返信が根拠にした過去の投稿。押すとその投稿のスレッドを開く */
+/**
+ * 最初の返信が根拠にした過去の投稿。元の投稿の日付の段の右端に小さく出し、
+ * カーソルを合わせる(タッチでは押す)と一覧が開く。一覧の投稿を押すとそのスレッドを開く
+ */
 function RelatedPosts({
   character,
   posts,
@@ -208,52 +218,61 @@ function RelatedPosts({
   now: Date;
 }) {
   return (
-    <section
-      aria-labelledby="related-posts-heading"
-      className="flex flex-col gap-1.5 border-t border-muted-foreground/15 px-4 py-6"
-    >
-      <h2
-        id="related-posts-heading"
-        className="flex items-center gap-1.5 text-[0.9375rem] font-bold"
+    <Popover>
+      <PopoverTrigger
+        openOnHover
+        delay={150}
+        className="ml-auto flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs text-accent-foreground transition-colors hover:bg-accent data-popup-open:bg-accent"
       >
-        <LinkIcon className="size-4 text-accent-foreground" />
-        {character}が読んだ投稿
-      </h2>
-      <p className="text-[0.8125rem] text-muted-foreground">
-        この返事を書くときに参考にした、あなたの過去の投稿です
-      </p>
-      <ul className="mt-2.5 flex flex-col gap-2.5">
-        {posts.map((post) => {
-          const { tag, body } = splitTag(post.content);
-          return (
-            <li key={post.id}>
-              <Link
-                href={`/posts/${post.id}`}
-                className="flex flex-col gap-2 rounded-2xl border border-muted-foreground/20 bg-white p-4 transition-colors hover:border-accent-foreground/40"
-              >
-                <div className="flex items-center gap-2">
-                  <p className="flex-1 text-xs text-muted-foreground">
-                    <time
-                      dateTime={post.createdAt.toISOString()}
-                      className="tabular-nums"
-                    >
-                      {formatDate(post.createdAt, now)}
-                    </time>
-                    {tag && <> ・ #{tag}</>}
+        <LinkIcon className="size-3.5" />
+        {character}が読んだ投稿 {posts.length}件
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        className="max-h-[min(28rem,var(--available-height))] w-80 gap-3 overflow-y-auto rounded-2xl p-4"
+      >
+        <div className="flex flex-col gap-1">
+          <PopoverTitle className="flex items-center gap-1.5 text-sm font-bold">
+            <LinkIcon className="size-4 text-accent-foreground" />
+            {character}が読んだ投稿
+          </PopoverTitle>
+          <PopoverDescription className="text-xs">
+            この返事を書くときに参考にした、あなたの過去の投稿です
+          </PopoverDescription>
+        </div>
+        <ul className="flex flex-col gap-2">
+          {posts.map((post) => {
+            const { tag, body } = splitTag(post.content);
+            return (
+              <li key={post.id}>
+                <Link
+                  href={`/posts/${post.id}`}
+                  className="flex flex-col gap-1.5 rounded-xl border border-muted-foreground/20 bg-white p-3 transition-colors hover:border-accent-foreground/40"
+                >
+                  <div className="flex items-center gap-2">
+                    <p className="flex-1 text-xs text-muted-foreground">
+                      <time
+                        dateTime={post.createdAt.toISOString()}
+                        className="tabular-nums"
+                      >
+                        {formatDate(post.createdAt, now)}
+                      </time>
+                      {tag && <> ・ #{tag}</>}
+                    </p>
+                    {post.similarity !== null && (
+                      <SimilarityBadge similarity={post.similarity} />
+                    )}
+                  </div>
+                  <p className="line-clamp-2 whitespace-pre-wrap break-words text-[0.8125rem] leading-[1.7]">
+                    {body}
                   </p>
-                  {post.similarity !== null && (
-                    <SimilarityBadge similarity={post.similarity} />
-                  )}
-                </div>
-                <p className="line-clamp-3 whitespace-pre-wrap break-words text-sm leading-[1.7]">
-                  {body}
-                </p>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </PopoverContent>
+    </Popover>
   );
 }
 
