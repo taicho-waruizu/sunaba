@@ -48,6 +48,15 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* ふりかえり(カレンダー)で使う色 */
+@theme {
+  /* 連続日数の強調 */
+  --color-streak: #9a4a1c;
+  /* カレンダーの日の色。1回の日と2回以上の日 */
+  --color-activity-low: #d2e8e1;
+  --color-activity-high: #1f6f66;
+}
+
 :root {
   --background: #fbf8f2;
   --foreground: #2b2620;

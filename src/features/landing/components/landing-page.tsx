@@ -1,10 +1,6 @@
+import Image from "next/image";
 import { Suspense } from "react";
-import {
-  CalendarIcon,
-  MessageIcon,
-  PencilIcon,
-  ShovelIcon,
-} from "@/components/icons";
+import { CalendarIcon, MessageIcon, PencilIcon } from "@/components/icons";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { SignInButton } from "@/features/auth/components/sign-in-button";
 
@@ -16,7 +12,7 @@ const features = [
   },
   {
     Icon: MessageIcon,
-    title: "すなAIが返事をくれる",
+    title: "AIが返事をくれる",
     description: "過去の投稿を読んだうえでコメントが届きます",
   },
   {
@@ -31,9 +27,13 @@ export function LandingPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-16 pb-16">
       <div className="flex items-center gap-3">
-        <div className="flex size-13 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
-          <ShovelIcon className="size-7" />
-        </div>
+        <Image
+          src="/sunaba-icon.svg"
+          alt=""
+          width={52}
+          height={52}
+          className="size-13"
+        />
         <h1 className="font-heading text-[2rem] leading-none font-bold tracking-[0.04em]">
           すなば
         </h1>
@@ -45,7 +45,7 @@ export function LandingPage() {
         エンジニアのための一人SNS
       </p>
       <p className="mt-3 text-[0.9375rem] leading-[1.8] text-muted-foreground">
-        書いたことはすなAIが覚えていて、過去のあなたの投稿とつなげて返事をくれます。いいねもフォロワーもない、エンジニアのためのひとり砂場です。
+        書いたことはAIが覚えていて、過去のあなたの投稿とつなげて返事をくれます。いいねもフォロワーもない、エンジニアのためのひとり砂場です。
       </p>
 
       <ul className="mt-8 flex flex-col gap-4">
