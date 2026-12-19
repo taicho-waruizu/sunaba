@@ -1,5 +1,10 @@
 import type { ComponentProps } from "react";
-import { BucketIcon, RakeIcon, ShovelIcon } from "@/components/icons";
+import {
+  BucketIcon,
+  MessageIcon,
+  RakeIcon,
+  ShovelIcon,
+} from "@/components/icons";
 import type { AiCharacter } from "@/lib/db/schema";
 
 const ICONS = {
@@ -8,11 +13,14 @@ const ICONS = {
   tsukkomi: RakeIcon,
 } satisfies Record<AiCharacter, typeof ShovelIcon>;
 
-/** キャラの名前の横に出すアイコン。名前(ばけつ・すこっぷ・くまで)と同じ道具の絵にする */
+/**
+ * キャラの名前の横に出すアイコン。名前(ばけつ・すこっぷ・くまで)と同じ道具の絵にする。
+ * DB に残っている、今はいないキャラのときは、吹き出しのアイコンにする
+ */
 export function CharacterIcon({
   character,
   ...props
 }: { character: AiCharacter } & ComponentProps<"svg">) {
-  const Icon = ICONS[character];
+  const Icon = ICONS[character] ?? MessageIcon;
   return <Icon {...props} />;
 }
