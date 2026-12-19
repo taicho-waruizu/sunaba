@@ -18,7 +18,7 @@ import { user } from "./auth";
 import { posts, validContentSql } from "./posts";
 
 /**
- * キャラの識別子(仮)。名前や性格は後で決める。
+ * キャラの識別子。画面に出す名前と性格は src/lib/ai/characters.ts で決める。
  * キャラを変えるたびにマイグレーションが要らないよう、DB の enum にはせず TypeScript の型だけで縛る
  */
 export const AI_CHARACTERS = ["praise", "dig", "tsukkomi"] as const;

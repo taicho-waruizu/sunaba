@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LinkIcon, ShovelIcon } from "@/components/icons";
+import { LinkIcon } from "@/components/icons";
 import {
   Popover,
   PopoverContent,
@@ -8,6 +8,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { CharacterIcon } from "@/features/ai-replies/components/character-icon";
 import { PendingReplyRefresher } from "@/features/ai-replies/components/pending-reply-refresher";
 import { MessageForm } from "@/features/conversations/components/message-form";
 import {
@@ -15,7 +16,8 @@ import {
   getConversation,
 } from "@/features/conversations/data/get-conversation";
 import { splitTag } from "@/features/posts/tags";
-import type { AiReplyStatus } from "@/lib/db/schema";
+import { getCharacterName } from "@/lib/ai/characters";
+import type { AiCharacter, AiReplyStatus } from "@/lib/db/schema";
 import { getCurrentUser } from "@/lib/session";
 
 const TIME_ZONE = "Asia/Tokyo";
@@ -75,6 +77,7 @@ export async function Conversation({ id }: { id: string }) {
 
   const { post, reply, messages, relatedPosts, sentCount, remainingMessages } =
     conversation;
+  const characterName = getCharacterName(reply.character);
   const isWaiting = messages.some(({ status }) => status === "pending");
   const { tag, body } = splitTag(post.content);
   // セッションを読んだあとなので、リクエストのたびの現在時刻になる
@@ -99,7 +102,7 @@ export async function Conversation({ id }: { id: string }) {
             )}
             {reply.status === "done" && relatedPosts.length > 0 && (
               <RelatedPosts
-                character={reply.character}
+                character={characterName}
                 posts={relatedPosts}
                 now={now}
               />
@@ -115,7 +118,7 @@ export async function Conversation({ id }: { id: string }) {
             <CharacterMessage
               character={reply.character}
               message={reply}
-              pendingText={`${reply.character}が過去の投稿を読んでいます…`}
+              pendingText={`${characterName}が過去の投稿を読んでいます…`}
             />
           </li>
           {messages.map((message) => (
@@ -128,7 +131,7 @@ export async function Conversation({ id }: { id: string }) {
                 <CharacterMessage
                   character={reply.character}
                   message={message}
-                  pendingText={`${reply.character}が考えています…`}
+                  pendingText={`${characterName}が考えています…`}
                 />
               )}
             </li>
@@ -142,7 +145,7 @@ export async function Conversation({ id }: { id: string }) {
             {remainingMessages > 0 ? (
               <MessageForm
                 aiReplyId={reply.id}
-                character={reply.character}
+                character={characterName}
                 sentCount={sentCount}
                 remainingMessages={remainingMessages}
                 isWaiting={isWaiting}
@@ -164,7 +167,7 @@ function CharacterMessage({
   message,
   pendingText,
 }: {
-  character: string;
+  character: AiCharacter;
   message: { status: AiReplyStatus; content: string | null };
   pendingText: string;
 }) {
@@ -187,7 +190,7 @@ function CharacterMessage({
   if (message.status === "failed") {
     return (
       <p className="ml-6 rounded-2xl bg-muted-foreground/5 px-4 py-3 text-[0.8125rem] text-muted-foreground">
-        {character}が返事を作れませんでした。
+        {getCharacterName(character)}が返事を作れませんでした。
       </p>
     );
   }
@@ -195,8 +198,8 @@ function CharacterMessage({
   return (
     <div className="ml-6 flex flex-col gap-2 rounded-2xl bg-accent p-4">
       <p className="flex items-center gap-1.5 text-[0.8125rem] font-bold text-accent-foreground">
-        <ShovelIcon className="size-4" />
-        {character}
+        <CharacterIcon character={character} className="size-4" />
+        {getCharacterName(character)}
       </p>
       <p className="whitespace-pre-wrap break-words text-sm leading-[1.8]">
         {message.content}
