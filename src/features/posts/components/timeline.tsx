@@ -7,7 +7,7 @@ import {
   type TimelinePost,
 } from "@/features/posts/data/get-timeline";
 import { splitTag } from "@/features/posts/tags";
-import { CHARACTER_NAMES } from "@/lib/ai/characters";
+import { getCharacterName } from "@/lib/ai/characters";
 import { getCurrentUser } from "@/lib/session";
 
 const TIME_ZONE = "Asia/Tokyo";
@@ -150,7 +150,7 @@ function Reply({
   postId: number;
   reply: TimelinePost["reply"];
 }) {
-  const characterName = CHARACTER_NAMES[reply.character];
+  const characterName = getCharacterName(reply.character);
 
   if (reply.status === "pending") {
     return (
