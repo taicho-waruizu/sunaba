@@ -16,7 +16,7 @@ import {
   getConversation,
 } from "@/features/conversations/data/get-conversation";
 import { splitTag } from "@/features/posts/tags";
-import { CHARACTER_NAMES } from "@/lib/ai/characters";
+import { getCharacterName } from "@/lib/ai/characters";
 import type { AiCharacter, AiReplyStatus } from "@/lib/db/schema";
 import { getCurrentUser } from "@/lib/session";
 
@@ -77,7 +77,7 @@ export async function Conversation({ id }: { id: string }) {
 
   const { post, reply, messages, relatedPosts, sentCount, remainingMessages } =
     conversation;
-  const characterName = CHARACTER_NAMES[reply.character];
+  const characterName = getCharacterName(reply.character);
   const isWaiting = messages.some(({ status }) => status === "pending");
   const { tag, body } = splitTag(post.content);
   // セッションを読んだあとなので、リクエストのたびの現在時刻になる
@@ -189,7 +189,7 @@ function CharacterMessage({
   if (message.status === "failed") {
     return (
       <p className="ml-6 rounded-2xl bg-muted-foreground/5 px-4 py-3 text-[0.8125rem] text-muted-foreground">
-        {CHARACTER_NAMES[character]}が返事を作れませんでした。
+        {getCharacterName(character)}が返事を作れませんでした。
       </p>
     );
   }
@@ -198,7 +198,7 @@ function CharacterMessage({
     <div className="ml-6 flex flex-col gap-2 rounded-2xl bg-accent p-4">
       <p className="flex items-center gap-1.5 text-[0.8125rem] font-bold text-accent-foreground">
         <CharacterIcon character={character} className="size-4" />
-        {CHARACTER_NAMES[character]}
+        {getCharacterName(character)}
       </p>
       <p className="whitespace-pre-wrap break-words text-sm leading-[1.8]">
         {message.content}
