@@ -1,7 +1,5 @@
+import { LandingPage } from "@/features/landing/components/landing-page";
+
 export default function Home() {
-  return (
-    <main className="flex flex-1 items-center justify-center">
-      <h1 className="text-4xl font-bold">すなば</h1>
-    </main>
-  );
+  return <LandingPage />;
 }

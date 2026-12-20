@@ -8,6 +8,34 @@
       "when": 1796700220112,
       "tag": "0000_enable-pgvector",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796785247765,
+      "tag": "0001_add-auth-tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797232507324,
+      "tag": "0002_add-posts-and-ai-replies",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797337761680,
+      "tag": "0003_fix-posts-created-at-index",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797428791865,
+      "tag": "0004_add-message-embedding",
+      "breakpoints": true
     }
   ]
 }

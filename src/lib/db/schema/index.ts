@@ -7,4 +7,7 @@
 //   例: export * from "./posts";
 // - テーブル間のリレーションは relations.ts に集約する
 
+export * from "./ai-replies";
+export * from "./auth";
+export * from "./posts";
 export * from "./relations";
